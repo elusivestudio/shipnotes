@@ -1,0 +1,17 @@
+{
+  "name": "shipnotes",
+  "version": "0.1.0",
+  "description": "Generate multilingual release notes and App Store What's New text from Git commits.",
+  "type": "module",
+  "bin": {
+    "shipnotes": "./bin/shipnotes.js"
+  },
+  "exports": "./src/index.js",
+  "scripts": {
+    "test": "node --test"
+  },
+  "engines": {
+    "node": ">=18"
+  },
+  "license": "MIT"
+}
