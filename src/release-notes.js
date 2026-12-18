@@ -90,7 +90,9 @@ function cleanSubject(subject) {
   return subject
     .replace(/^[-*•]\s*/, "")
     .replace(/^\[[^\]]+\]\s*/, "")
-    .replace(/\s*\((#\d+(,\s*)?)+\)\s*$/, "")
+    .replace(/\s+\(([^()]*)\)\s*$/, (match, references) =>
+      /^#\d+(?:,\s*#\d+)*$/.test(references) ? "" : match,
+    )
     .replace(/\s*#\d+\s*$/, "")
     .replace(/\s+/g, " ")
     .trim();
