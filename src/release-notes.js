@@ -87,15 +87,33 @@ const FIX_PATTERN = /^(fix|bugfix|hotfix)(\(.+?\))?!?:\s*/i;
 const FEATURE_PATTERN = /^(feat|feature|add)(\(.+?\))?!?:\s*/i;
 
 function cleanSubject(subject) {
-  return subject
-    .replace(/^[-*•]\s*/, "")
-    .replace(/^\[[^\]]+\]\s*/, "")
-    .replace(/\s+\(([^()]*)\)\s*$/, (match, references) =>
-      /^#\d+(?:,\s*#\d+)*$/.test(references) ? "" : match,
-    )
-    .replace(/\s*#\d+\s*$/, "")
-    .replace(/\s+/g, " ")
-    .trim();
+  let cleaned = subject.trim();
+  if (["-", "*", "•"].includes(cleaned[0])) cleaned = cleaned.slice(1).trimStart();
+
+  if (cleaned.startsWith("[")) {
+    const end = cleaned.indexOf("]");
+    if (end !== -1) cleaned = cleaned.slice(end + 1).trimStart();
+  }
+
+  if (cleaned.endsWith(")")) {
+    const start = cleaned.lastIndexOf("(");
+    if (
+      start !== -1 &&
+      cleaned
+        .slice(start + 1, -1)
+        .split(",")
+        .every((reference) => /^#\d+$/.test(reference.trim()))
+    ) {
+      cleaned = cleaned.slice(0, start).trimEnd();
+    }
+  }
+
+  const finalSpace = cleaned.lastIndexOf(" ");
+  if (finalSpace !== -1 && /^#\d+$/.test(cleaned.slice(finalSpace + 1))) {
+    cleaned = cleaned.slice(0, finalSpace).trimEnd();
+  }
+
+  return cleaned.split(/\s+/).join(" ");
 }
 
 function sentence(value) {
